@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoMat - Rapports & Statistiques</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .stats-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .progress-bar-container {
+            background-color: var(--bg-input);
+            border-radius: 10px;
+            height: 12px;
+            width: 100%;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease-in-out;
+        }
+
+        .stat-detail-item {
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-detail-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .metric-big {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0.5rem 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVIGATION -->
+    <header class="navbar">
+        <div class="logo-container">
+            <i class="fa-solid fa-car-rear fa-xl" style="color: var(--primary);"></i>
+            <h1>AutoMat</h1>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="../index.html"><i class="fa-solid fa-chart-line"></i> Tableau de bord</a></li>
+                <li><a href="page1.html"><i class="fa-solid fa-car"></i> Véhicules</a></li>
+                <li><a href="page2.html" class="active"><i class="fa-solid fa-chart-pie"></i> Statistiques</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="container">
+        
+        <div class="hero-banner" style="margin-bottom: 1.5rem;">
+            <div class="hero-text">
+                <h2><i class="fa-solid fa-chart-pie"></i> Rapports & Analyses du Parc Automobile</h2>
+                <p>Aperçu analytique global du taux de conformité et de l'état administratif des véhicules.</p>
+            </div>
+        </div>
+
+        <!-- CARTES RESUMÉES -->
+        <div class="stats-summary-grid">
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-percent" style="color: var(--accent);"></i> Taux de Conformité Global</h2>
+                </div>
+                <div class="metric-big" id="compliance-rate">0%</div>
+                <p style="color: var(--text-muted); font-size: 0.85rem;">Proportion de véhicules disposant de documents en règle.</p>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="compliance-bar" style="width: 0%; background-color: var(--status-regle);"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-car-side" style="color: var(--primary);"></i> Total Immatriculés</h2>
+                </div>
+                <div class="metric-big" id="total-count">0</div>
+                <p style="color: var(--text-muted); font-size: 0.85rem;">Nombre total de dossiers enregistrés au système.</p>
+            </div>
+        </div>
+
+        <!-- VENTILATION PAR STATUT -->
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fa-solid fa-list-check"></i> Répartition des Statuts Administratifs</h2>
+            </div>
+            
+            <div class="stat-detail-item">
+                <div class="stat-detail-header">
+                    <span><i class="fa-solid fa-circle-check" style="color: var(--status-regle);"></i> En Règle</span>
+                    <span id="label-regle">0 véhicule(s) (0%)</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="bar-regle" style="width: 0%; background-color: var(--status-regle);"></div>
+                </div>
+            </div>
+
+            <div class="stat-detail-item">
+                <div class="stat-detail-header">
+                    <span><i class="fa-solid fa-clock" style="color: var(--status-attente);"></i> En Attente de Traitement</span>
+                    <span id="label-attente">0 véhicule(s) (0%)</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="bar-attente" style="width: 0%; background-color: var(--status-attente);"></div>
+                </div>
+            </div>
+
+            <div class="stat-detail-item" style="margin-bottom: 0;">
+                <div class="stat-detail-header">
+                    <span><i class="fa-solid fa-triangle-exclamation" style="color: var(--status-litige);"></i> Litiges / Expirés</span>
+                    <span id="label-litige">0 véhicule(s) (0%)</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="bar-litige" style="width: 0%; background-color: var(--status-litige);"></div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>&copy; 2026 AutoMat System - Conçu par Rogive Kasongo | Tous droits réservés.</p>
+    </footer>
+
+    <!-- SCRIPT STATISTIQUES -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const vehicles = JSON.parse(localStorage.getItem('automat_vehicles')) || [];
+            
+            const total = vehicles.length;
+            const regle = vehicles.filter(v => v.statut === 'En règle').length;
+            const attente = vehicles.filter(v => v.statut === 'En attente').length;
+            const litige = vehicles.filter(v => v.statut === 'Litige' || v.statut === 'Expiré').length;
+
+            const pctRegle = total > 0 ? Math.round((regle / total) * 100) : 0;
+            const pctAttente = total > 0 ? Math.round((attente / total) * 100) : 0;
+            const pctLitige = total > 0 ? Math.round((litige / total) * 100) : 0;
+
+            // Mettre à jour les métriques textuelles
+            document.getElementById('total-count').textContent = total;
+            document.getElementById('compliance-rate').textContent = `${pctRegle}%`;
+            
+            document.getElementById('label-regle').textContent = `${regle} véhicule(s) (${pctRegle}%)`;
+            document.getElementById('label-attente').textContent = `${attente} véhicule(s) (${pctAttente}%)`;
+            document.getElementById('label-litige').textContent = `${litige} véhicule(s) (${pctLitige}%)`;
+
+            // Mettre à jour les barres de progression
+            document.getElementById('compliance-bar').style.width = `${pctRegle}%`;
+            document.getElementById('bar-regle').style.width = `${pctRegle}%`;
+            document.getElementById('bar-attente').style.width = `${pctAttente}%`;
+            document.getElementById('bar-litige').style.width = `${pctLitige}%`;
+        });
+    </script>
+</body>
+</html>

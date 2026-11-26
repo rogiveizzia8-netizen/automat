@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoMat - Gestion des Plaques d'Immatriculation</title>
+    
+    <link rel="stylesheet" href="css/style.css">
+   
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+   
+    <header class="navbar">
+        <div class="logo-container">
+            <img src="ressources/images/744de2612200edf0f22434b10f42d476.jpg" alt="logo application" class="app-logo">
+            <h1>AutoMat</h1>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="index.html" class="active"><i class="fa-solid fa-gauge"></i> Tableau de bord</a></li>
+                <li><a href="views/page1.html"><i class="fa-solid fa-car"></i> Véhicules</a></li>
+                <li><a href="views/page2.html"><i class="fa-solid fa-chart-line"></i> Statistiques</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    
+    <main class="container">
+
+        <!-- Banner / Hero Section -->
+        <section class="hero-banner">
+            <div class="hero-text">
+                <h2>Système Centralisé de Gestion des Immatriculations</h2>
+                <p>Enregistrez, recherchez et gérez les véhicules en toute simplicité.</p>
+            </div>
+            <div class="hero-image">
+                <img src="ressources/images/3fee3a63f67ccd002431a2b73aa2510f.jpg" alt="Bannière principale" class="banner-img">
+            </div>
+        </section>
+
+        <!-- Cartes de Statistiques -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <i class="fa-solid fa-car-side icon-blue"></i>
+                <div class="stat-info">
+                    <h3>Total Véhicules</h3>
+                    <p id="stat-total">0</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fa-solid fa-circle-check icon-green"></i>
+                <div class="stat-info">
+                    <h3>En Règle</h3>
+                    <p id="stat-regle">0</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fa-solid fa-clock icon-orange"></i>
+                <div class="stat-info">
+                    <h3>En Attente</h3>
+                    <p id="stat-attente">0</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fa-solid fa-triangle-exclamation icon-red"></i>
+                <div class="stat-info">
+                    <h3>Litiges / Expirés</h3>
+                    <p id="stat-litige">0</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section Formulaire + Tableau -->
+        <div class="content-grid">
+
+            <!-- Formulaire d'Ajout / Modification -->
+            <section class="card form-section">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-square-plus"></i> Nouveau Véhicule</h2>
+                </div>
+                <form id="vehicle-form">
+                    <input type="hidden" id="edit-index" value="-1">
+
+                    <div class="form-group">
+                        <label for="plaque">Plaque d'immatriculation</label>
+                        <input type="text" id="plaque" placeholder="Ex: AA123BB" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="proprietaire">Nom du Propriétaire</label>
+                        <input type="text" id="proprietaire" placeholder="Ex: Rogive Kasongo" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="telephone">Numéro de Téléphone</label>
+                        <input type="tel" id="telephone" placeholder="Ex: +243..." required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="marque">Marque & Modèle</label>
+                            <input type="text" id="marque" placeholder="Ex: Toyota Corolla" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="chassis">N° de Châssis</label>
+                            <input type="text" id="chassis" placeholder="Ex: CH849201..." required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="date-immat">Date d'enregistrement</label>
+                            <input type="date" id="date-immat" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="statut">Statut administratif</label>
+                            <select id="statut" required>
+                                <option value="En règle">En règle</option>
+                                <option value="En attente">En attente</option>
+                                <option value="Litige">Litige</option>
+                                <option value="Expiré">Expiré</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" id="btn-save" class="btn btn-primary">
+                            <i class="fa-solid fa-floppy-disk"></i> Enregistrer
+                        </button>
+                        <button type="button" id="btn-reset" class="btn btn-secondary">
+                            <i class="fa-solid fa-rotate-left"></i> Réinitialiser
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Section Recherche et Liste -->
+            <section class="card list-section">
+                <div class="card-header list-header">
+                    <h2><i class="fa-solid fa-list"></i> Registre des Véhicules</h2>
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="search-input" placeholder="Rechercher par plaque, nom...">
+                    </div>
+                </div>
+
+                <!-- Filtres rapides -->
+                <div class="filter-bar">
+                    <span>Filtrer par :</span>
+                    <button class="filter-btn active" data-filter="all">Tous</button>
+                    <button class="filter-btn" data-filter="En règle">En règle</button>
+                    <button class="filter-btn" data-filter="En attente">En attente</button>
+                    <button class="filter-btn" data-filter="Litige">Litiges / Expirés</button>
+                </div>
+
+                <!-- Tableau de données -->
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Plaque</th>
+                                <th>Propriétaire</th>
+                                <th>Téléphone</th>
+                                <th>Véhicule</th>
+                                <th>Date</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vehicle-table-body">
+                            <!-- Les données JavaScript seront générées ici -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Pied de page -->
+    <footer>
+        <p>&copy; 2026 AutoMat </p>
+    </footer>
+
+    <!-- JavaScript Principal -->
+    <script src="javascript/main.js"></script>
+</body>
+</html>

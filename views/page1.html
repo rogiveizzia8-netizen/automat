@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoMat - Consultation des Véhicules</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- NAVIGATION -->
+    <header class="navbar">
+        <div class="logo-container">
+            <i class="fa-solid fa-car-rear fa-xl" style="color: var(--primary);"></i>
+            <h1>AutoMat</h1>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="../index.html"><i class="fa-solid fa-chart-line"></i> Tableau de bord</a></li>
+                <li><a href="page1.html" class="active"><i class="fa-solid fa-car"></i> Véhicules</a></li>
+                <li><a href="page2.html"><i class="fa-solid fa-chart-pie"></i> Statistiques</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="container">
+        
+        <div class="hero-banner" style="margin-bottom: 1.5rem;">
+            <div class="hero-text">
+                <h2><i class="fa-solid fa-folder-open"></i> Registre Complet des Véhicules</h2>
+                <p>Consultez, filtrez et exportez rapidement la liste globale des véhicules immatriculés.</p>
+            </div>
+        </div>
+
+        <!-- BARRE DE RECHERCHE ET OUTILS -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+            <div class="list-header">
+                <div class="search-box" style="width: 100%; max-width: 400px;">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="search-input-page" placeholder="Rechercher par plaque, propriétaire, marque...">
+                </div>
+                
+                <div class="filter-bar" style="margin-bottom: 0;">
+                    <span>Statut :</span>
+                    <button class="filter-btn active" data-filter="all">Tous</button>
+                    <button class="filter-btn" data-filter="En règle">En règle</button>
+                    <button class="filter-btn" data-filter="En attente">En attente</button>
+                    <button class="filter-btn" data-filter="Litige">Litiges / Expirés</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABLEAU ÉTENDU -->
+        <div class="card">
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Plaque</th>
+                            <th>Propriétaire</th>
+                            <th>Téléphone</th>
+                            <th>Marque & Modèle</th>
+                            <th>N° Châssis</th>
+                            <th>Date Immat.</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody id="vehicle-table-page">
+                        <!-- Généré dynamiquement en JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>&copy; 2026 AutoMat System - Conçu par Rogive Kasongo | Tous droits réservés.</p>
+    </footer>
+
+    <!-- SCRIPT DÉDIÉ PAGE VÉHICULES -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const vehicles = JSON.parse(localStorage.getItem('automat_vehicles')) || [];
+            const tableBody = document.getElementById('vehicle-table-page');
+            const searchInput = document.getElementById('search-input-page');
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            let currentFilter = 'all';
+
+            function render() {
+                tableBody.innerHTML = '';
+                const query = searchInput.value.toLowerCase();
+
+                const filtered = vehicles.filter(v => {
+                    const matchQuery = v.plaque.toLowerCase().includes(query) || 
+                                       v.proprietaire.toLowerCase().includes(query) ||
+                                       v.marque.toLowerCase().includes(query) ||
+                                       (v.chassis && v.chassis.toLowerCase().includes(query));
+
+                    let matchFilter = true;
+                    if (currentFilter === 'En règle') matchFilter = (v.statut === 'En règle');
+                    else if (currentFilter === 'En attente') matchFilter = (v.statut === 'En attente');
+                    else if (currentFilter === 'Litige') matchFilter = (v.statut === 'Litige' || v.statut === 'Expiré');
+
+                    return matchQuery && matchFilter;
+                });
+
+                if (filtered.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                                Aucun véhicule ne correspond à la recherche.
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                filtered.forEach(v => {
+                    let badgeClass = 'badge-regle';
+                    if (v.statut === 'En attente') badgeClass = 'badge-attente';
+                    if (v.statut === 'Litige' || v.statut === 'Expiré') badgeClass = 'badge-litige';
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${v.plaque}</strong></td>
+                        <td>${v.proprietaire}</td>
+                        <td>${v.telephone}</td>
+                        <td>${v.marque}</td>
+                        <td><code>${v.chassis || 'N/A'}</code></td>
+                        <td>${v.date}</td>
+                        <td><span class="status-badge ${badgeClass}">${v.statut}</span></td>
+                    `;
+                    tableBody.appendChild(tr);
+                });
+            }
+
+            // Événements
+            searchInput.addEventListener('input', render);
+            
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentFilter = btn.getAttribute('data-filter');
+                    render();
+                });
+            });
+
+            render();
+        });
+    </script>
+</body>
+</html>
